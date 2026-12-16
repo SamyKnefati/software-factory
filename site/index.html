@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Factory plan</title>
+<meta name="claude:search" content="A one-page plan for a software factory that takes a feature request to production: a diagram of eleven blocks and two human approval gates, a phase-by-phase build roadmap where picking a phase highlights the blocks built by then, the deployment design and the current status. Also called an architecture overview, system design or build plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e8ecf0);--slate:light-dark(#55606c,#9ba6b2);--panel:light-dark(#f1f3f5,#1a2027);--line:light-dark(#d5dbe1,#2e3640);--y:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band+.band{border-top:1px solid var(--line)}
+.w{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5.2vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800}
+h2{font-size:clamp(25px,3.2vw,36px);line-height:1.1;margin:0 0 18px;font-weight:800}
+h3{font-size:19px;line-height:1.25;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-underline-offset:3px}
+.lede{font-size:clamp(18px,2.1vw,22px);line-height:1.45;max-width:58ch}
+.muted{color:var(--slate)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px;color:var(--slate);font-size:15px}
+.meta b{color:var(--ink)}
+nav.scroll{display:flex;gap:20px;margin-top:22px;font-size:15px;font-weight:600;white-space:nowrap;padding-bottom:4px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:24px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.steps button{flex:1 1 150px;font:inherit;font-size:15px;color:inherit;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;min-height:48px;text-align:left;cursor:pointer;line-height:1.3}
+.steps button span{display:block;font-weight:700}
+.steps button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.tag{display:inline-block;font-style:normal;background:var(--y);color:#101418;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.tag.plan{background:var(--bg);color:var(--slate);border:1px solid var(--line)}
+.dia{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+.dia text{fill:currentColor}
+.dia .off{opacity:.18}
+.dia g,.dia path,.dia text{transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){.dia g,.dia path,.dia text{transition:none}}
+figure{margin:0}
+figcaption{color:var(--slate);font-size:15px;margin-top:10px;max-width:80ch}
+.phase{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px 32px;margin-top:18px;padding:18px 20px 8px;background:var(--panel);border-radius:12px}
+@media(max-width:700px){.phase{grid-template-columns:minmax(0,1fr)}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:8px 48px}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th{text-align:left;font-size:14px;color:var(--slate);font-weight:700;padding:8px 10px;border-bottom:2px solid var(--ink)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;white-space:nowrap}
+td:last-child{text-align:center}
+.gate{background:var(--y);color:#101418;border-radius:6px;padding:1px 7px}
+.runs{list-style:none;margin:0 0 28px;padding:0}
+.runs li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,10em) minmax(0,1fr);gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--line)}
+.runs li:first-child{border-top:2px solid var(--ink)}
+.runs b{font-size:17px}
+@media(max-width:640px){.runs li{grid-template-columns:minmax(0,1fr)}}
+ul.rules{margin:0;padding-left:20px}ul.rules li{margin-bottom:8px;max-width:68ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin:20px 0 24px}
+.fig{padding:18px 18px 16px;border:1.5px solid var(--line);border-radius:12px}
+.fig b{display:block;font-size:clamp(30px,4vw,44px);line-height:1.05;font-weight:800;margin-bottom:6px}
+.fig.key{background:var(--y);color:#101418;border-color:var(--y)}
+footer{color:var(--slate);font-size:15px}
+footer .w{display:flex;flex-wrap:wrap;gap:6px 22px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--slate);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="w">
+<p class="muted" style="font-weight:600;margin-bottom:10px">Samy Knefati · Singapore</p>
+<h1>Software Factory</h1>
+<p class="lede">A client asks for a feature. I turn it into a precise spec. A chain of agents builds it, tests it and ships it, and I sign off twice: before any code is written, and before anything is released.</p>
+<div class="meta"><span><b>Phase 0 of 4</b> in progress. Nothing is live yet.</span><span>Updated 16 December 2026</span><a href="https://github.com/SamyKnefati/software-factory">Repository on GitHub</a></div>
+<nav class="scroll" aria-label="Sections"><a href="#system">The system</a><a href="#why">Why</a><a href="#blocks">Blocks</a><a href="#runs">How it runs</a><a href="#status">Status</a><a href="#proof">Track record</a></nav>
+</div></header>
+
+<section class="band" id="system"><div class="w">
+<h2>From a client's request to production, in one loop</h2>
+<p class="muted">Pick a phase: the blocks built by the end of it stay solid, later ones fade.</p>
+<div class="steps" id="steps" role="group" aria-label="Build phases"></div>
+<figure>
+<div class="scroll"><svg id="main" class="dia" viewBox="0 0 1040 560" role="img" aria-label="Target system: a client's request goes through intake, an intake agent, my approval of the spec and a task queue to a coding agent that runs tests in a sandbox and opens a pull request. CI runs tests and evals and sends failures back to the agent. I review and merge, then the change is deployed and the client gets the link. State and audit log, observability, and secrets and identity sit under every step."></svg></div>
+<figcaption>Top row left to right, bottom row right to left. Yellow marks the two places where I decide. The sandbox is the only place where generated code runs.</figcaption>
+</figure>
+<div class="phase" aria-live="polite"><div><h3 id="pt"></h3><p id="pd"></p></div><div><h3>Demo at the end of the phase</h3><p id="pm"></p></div></div>
+</div></section>
+
+<section class="band" id="why"><div class="w two">
+<h2>The engineer's work moves to both ends of the line</h2>
+<div>
+<p>Coding agents now write a growing share of the code. That does not make engineers less useful: it moves the work to the ends of the line. Someone has to understand what the client actually needs, write a spec precise enough to build on, and answer for what ships.</p>
+<p>That is where a forward deployed engineer already sits. With a factory behind them, one engineer can carry a client's request all the way to production without giving up review, security or cost control. This project is me building that factory, in public, from the lowest layer up.</p>
+</div>
+</div></section>
+
+<section class="band" id="blocks"><div class="w">
+<h2>11 blocks, 2 human gates</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Block</th><th>What it does</th><th>Built with</th><th>Phase</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<section class="band" id="runs"><div class="w">
+<h2>It runs on my laptop first, then on one small AWS instance</h2>
+<ol class="runs" id="rl"></ol>
+<figure>
+<div class="scroll"><svg class="dia" viewBox="0 0 1040 420" role="img" aria-label="Phase 3 deployment: GitHub holds the demo app repository, the image registry, the factory repository and Actions. An AWS account built with Terraform runs one EC2 instance with k3s and three namespaces, factory, sandbox and ops, next to a secrets store, S3 backups and a budget alarm. Workers open pull requests on the demo app and call the Anthropic API, the instance pulls images from the registry, Argo CD syncs from the factory repository, and Actions reaches AWS through OIDC with no stored keys.">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="var(--line)" stroke-width="2"><rect x="20" y="40" width="230" height="360" rx="14"/><rect x="360" y="40" width="480" height="360" rx="14"/></g>
+<rect x="378" y="88" width="444" height="228" rx="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="880" y="124" width="140" height="54" rx="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 5"/>
+<g font-size="18" font-weight="700"><text x="38" y="74">GitHub</text><text x="378" y="74">AWS account, built with Terraform</text></g>
+<text x="394" y="112" font-size="15" font-weight="700">One EC2 instance running k3s</text>
+<g fill="var(--panel)" stroke="var(--line)" stroke-width="1.5">
+<rect x="36" y="124" width="198" height="54" rx="10"/><rect x="36" y="186" width="198" height="54" rx="10"/><rect x="36" y="248" width="198" height="54" rx="10"/><rect x="36" y="326" width="198" height="54" rx="10"/>
+<rect x="394" y="124" width="412" height="54" rx="10"/><rect x="394" y="186" width="412" height="54" rx="10"/><rect x="394" y="248" width="412" height="54" rx="10"/>
+<rect x="378" y="330" width="140" height="54" rx="10"/><rect x="530" y="330" width="140" height="54" rx="10"/><rect x="682" y="330" width="140" height="54" rx="10"/>
+</g>
+<g font-size="16" font-weight="700">
+<text x="50" y="147">Demo app repo</text><text x="50" y="209">Image registry</text><text x="50" y="271">Factory repo</text><text x="50" y="349">Actions</text>
+<text x="410" y="147">factory</text><text x="410" y="209">sandbox</text><text x="410" y="271">ops</text>
+<text x="392" y="353">Secrets store</text><text x="544" y="353">S3</text><text x="696" y="353">Budget alarm</text>
+<text x="894" y="147">Anthropic API</text>
+</g>
+<g font-size="14" style="fill:var(--slate)">
+<text x="50" y="167" style="fill:var(--slate)">what the agents change</text><text x="50" y="229" style="fill:var(--slate)">one image per commit</text><text x="50" y="291" style="fill:var(--slate)">code and manifests</text><text x="50" y="369" style="fill:var(--slate)">test, scan, build</text>
+<text x="410" y="167" style="fill:var(--slate)">api, workers, Redis, Postgres</text><text x="410" y="229" style="fill:var(--slate)">one Job per test run, no network</text><text x="410" y="291" style="fill:var(--slate)">Argo CD, monitoring</text>
+<text x="392" y="373" style="fill:var(--slate)">mounted as files</text><text x="544" y="373" style="fill:var(--slate)">Postgres backups</text><text x="696" y="373" style="fill:var(--slate)">15 USD a month</text>
+<text x="894" y="167" style="fill:var(--slate)">workers only</text>
+</g>
+<g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah2)">
+<path d="M392 151H238"/><path d="M236 213H374"/><path d="M236 275H390"/><path d="M236 353H356"/><path d="M808 151H876"/>
+</g>
+<g font-size="13" text-anchor="middle">
+<text x="305" y="143" style="fill:var(--slate)">pull requests</text><text x="305" y="205" style="fill:var(--slate)">images</text><text x="305" y="267" style="fill:var(--slate)">GitOps sync</text><text x="305" y="345" style="fill:var(--slate)">OIDC, no keys</text>
+</g>
+</svg></div>
+<figcaption>Phase 3 target. GitHub holds the code, the images and CI; AWS runs one small k3s instance built with Terraform. Only the workers can reach the Anthropic API, and the sandbox has no network at all.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="status"><div class="w two">
+<div>
+<h2>Started 9 December 2026, Phase 0 in progress</h2>
+<p>The repository is public, with the plan, a template for decision records and a learning log. The container rules were written before any code: non-root, read-only filesystem, secrets as files, no Docker socket in any service.</p>
+<p>Next: the api and its hardened Dockerfile, then Postgres and Redis, the worker's agent loop and the sandbox. <a href="https://github.com/SamyKnefati/software-factory/blob/main/docs/plan.md">Follow the plan on GitHub</a>.</p>
+</div>
+<div>
+<h3>Rules I hold myself to</h3>
+<ul class="rules">
+<li>I write the agent loop by hand, on the raw Messages API, to know what a framework would hide.</li>
+<li>Autonomy is earned in steps: read-only, then writing inside a sandbox, then pull requests. Merging stays human.</li>
+<li>Every decision that commits the future is written down, with the options I rejected.</li>
+<li>Results are measured: pass rate, cost and duration per ticket.</li>
+<li>Cheap by default: the smallest model in development, the cloud off between work sessions.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="proof"><div class="w">
+<h2>I already run this loop by hand</h2>
+<p>At work, I set up a data agent (Claude, MCP tool calling) that sales managers use every day to query our data platform. Every week, I review its wrong answers with them and add guardrails.</p>
+<div class="figs">
+<div class="fig"><b>6 versions</b>in 6 weeks, from a pilot with 3 managers to daily use</div>
+<div class="fig key"><b>200+ values</b>checked blind against our dashboards before rollout</div>
+<div class="fig"><b>5-page spec</b>written with the managers, who now edit it themselves</div>
+</div>
+<p>What it taught me: the model is the easy part. The spec, the evaluation and the feedback loop are what make people trust it. The factory automates the middle of that loop; the two ends stay mine.</p>
+</div></section>
+
+<footer class="band"><div class="w"><span>Samy Knefati · Singapore</span><a href="https://github.com/SamyKnefati/software-factory">github.com/SamyKnefati/software-factory</a><a href="https://www.linkedin.com/in/samy-knefati-243673171/">LinkedIn</a></div></footer>
+
+<script>
+{
+const P=[
+ ['Local harness','In progress','Everything runs on my laptop with one command, under production rules: non-root containers, secrets as files, an isolated sandbox. The agent can read code and run tests, but cannot write anything yet.','A question goes in; one of three workers answers with the files it read and the test output.'],
+ ['Ticket in, pull request out','Planned','The agent now writes code on a separate demo app and opens a pull request. I approve each ticket before work starts and review before anything ships. An eval suite with hidden tests measures pass rate and cost per ticket.','"Add a priority field to tickets" becomes a reviewed pull request, shown next to the eval table.'],
+ ['Kubernetes, locally','Planned','The same system on a local cluster. Every test run gets its own sandbox job with no network, workers scale with the queue, and a trace follows each ticket end to end.','50 queued tickets: workers scale up and back down, and a sandbox escape attempt fails.'],
+ ['Cloud','Planned','AWS, rebuilt from code with Terraform: k3s on one small instance, deploys through Argo CD, no stored AWS keys. It is off between work sessions, with a budget alarm at 15 USD a month.','From an empty account to a running system, then a merged change deployed by Argo CD.'],
+ ['Public demo','Planned','Anyone can ask for a change in a chat on this site. The intake agent writes the spec and asks questions, I approve it, and the visitor follows each step live until they get the link.','The live link.']
+];
+const N=[
+ ['client',20,40,170,'Client','needs a feature',-1,'ext'],
+ ['intake',228,40,170,'Intake','API, then chat',0],
+ ['ia',435,40,170,'Intake agent','writes the spec',4],
+ ['g1',643,40,170,'I approve','the spec',1,'gate'],
+ ['q',850,40,170,'Task queue','Redis',0],
+ ['agent',850,250,170,'Coding agent','my own loop',0],
+ ['pr',643,250,170,'Pull request','GitHub App',1],
+ ['ci',435,250,170,'CI','tests and evals',0],
+ ['g2',228,250,170,'I review','and merge',1,'gate'],
+ ['deploy',20,250,170,'Deploy','Argo CD, AWS',3],
+ ['db',20,440,251,'State and audit log','tasks, steps, tokens|in Postgres',0],
+ ['obs',291,440,251,'Observability','logs, metrics|traces per ticket',2],
+ ['sec',562,440,251,'Secrets and identity','secrets as files|short-lived tokens',0],
+ ['sb',850,440,170,'Sandbox','no network|no secrets',0]
+];
+const E=[
+ ['M192 88H224',0],
+ ['M400 88H431',4],
+ ['M607 88H639',4],
+ ['M815 88H846',1],
+ ['M935 138V246',0,'picks a task',945,196,'start'],
+ ['M848 298H817',1],
+ ['M641 298H609',1],
+ ['M433 298H402',1],
+ ['M226 298H194',3],
+ ['M105 248V140',3,'live: the client gets the link',117,200,'start'],
+ ['M545 248C565 178 860 178 885 246',1,'failures go back',715,180,'middle'],
+ ['M915 348V436',0,'runs tests',905,396,'end'],
+ ['M955 438V350',0,'results',965,396,'start']
+];
+const B=[
+ ['Intake','Receives the request; in Phase 4, a chat that shows live progress','FastAPI, server-sent events','0'],
+ ['Intake agent','Turns a request into a spec and asks clarifying questions','My own loop on the Anthropic API','4'],
+ ['I approve the spec','Nothing gets built before I sign off','Human gate','1'],
+ ['Task queue','Holds approved tasks until a worker takes one; workers scale with it','Redis','0'],
+ ['Coding agent','Reads and edits code and runs tests until they pass, within turn, token and time limits','My own loop on the Messages API, Haiku 5.5 in development','0'],
+ ['Sandbox','Runs the tests the agent asks for, with no network and no secrets','A locked-down container, then one Kubernetes Job per run','0'],
+ ['Pull request','Turns the change into a pull request; its tokens expire within an hour and cannot touch CI','GitHub App','1'],
+ ['CI','Runs the tests and the evals, with acceptance tests the agent never sees; failures go back to it','GitHub Actions, Trivy','0'],
+ ['I review and merge','The agents never merge','Human gate','1'],
+ ['Deploy','Ships merged changes; a rollback is a revert','Argo CD on k3s, AWS','3'],
+ ['State and audit log','Every task, step, tool call, token and dollar, append-only','Postgres','0'],
+ ['Observability','Follows each ticket across every block','Logs, metrics, OpenTelemetry traces','2'],
+ ['Secrets and identity','No secret in images or Git; short-lived credentials wherever possible','Secrets as files, GitHub App tokens, AWS OIDC','0']
+];
+const R=[
+ ['Phases 0 and 1','My laptop','Docker Compose: api, workers, Redis, Postgres and the sandbox, under production rules from the first container'],
+ ['Phase 2','A local cluster','kind: one sandbox Job per run, network policies, workers that scale on queue length'],
+ ['Phase 3','AWS','Terraform and k3s on one EC2 instance, Argo CD for deploys, OIDC instead of stored keys, off between work sessions'],
+ ['Phase 4','Public','A domain with TLS, rate limits and cost caps per visitor']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const node=([id,x,y,w,t,s,p,k])=>{
+ const lines=s.split('|'),cx=x+w/2,gate=k==='gate',ext=k==='ext',ty=lines.length>1?y+34:y+42;
+ const fill=gate?'var(--y)':ext?'none':'var(--panel)',stroke=gate?'var(--y)':ext?'currentColor':'var(--line)';
+ const tc=gate?'#101418':'currentColor',sc=gate?'#101418':'var(--slate)';
+ return `<g data-p="${p}" id="n-${id}"><rect x="${x}" y="${y}" width="${w}" height="96" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="1.5"${ext?' stroke-dasharray="6 5"':''}/>`+
+  `<text x="${cx}" y="${ty}" text-anchor="middle" font-size="18" font-weight="700" style="fill:${tc}">${esc(t)}</text>`+
+  lines.map((l,i)=>`<text x="${cx}" y="${ty+24+i*20}" text-anchor="middle" font-size="15" style="fill:${sc}">${esc(l)}</text>`).join('')+'</g>';
+};
+const edge=([d,p,l,lx,ly,a])=>`<path data-p="${p}" d="${d}" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/>`+
+ (l?`<text data-p="${p}" x="${lx}" y="${ly}" text-anchor="${a}" font-size="14" style="fill:var(--slate)">${esc(l)}</text>`:'');
+const svg=document.getElementById('main');
+svg.innerHTML='<defs><marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>'+
+ '<text x="20" y="426" font-size="14" font-weight="700" style="fill:var(--slate)">Under every step</text>'+
+ E.map(edge).join('')+N.map(node).join('');
+const steps=document.getElementById('steps');
+steps.innerHTML=P.map((ph,i)=>`<button type="button" id="ph${i}" aria-pressed="false">Phase ${i}${i===0?'<i class="tag">You are here</i>':''}<span>${esc(ph[0])}</span></button>`).join('');
+const show=n=>{
+ svg.querySelectorAll('[data-p]').forEach(el=>el.classList.toggle('off',Number(el.dataset.p)>n));
+ steps.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+ const ph=P[n];
+ document.getElementById('pt').innerHTML=`Phase ${n}: ${esc(ph[0])}<span class="tag${n?' plan':''}">${esc(ph[1])}</span>`;
+ document.getElementById('pd').textContent=ph[2];
+ document.getElementById('pm').textContent=ph[3];
+};
+steps.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(Number(b.id.slice(2)))});
+document.getElementById('tb').innerHTML=B.map(([b,w,t,p])=>`<tr><td>${t==='Human gate'?`<span class="gate">${esc(b)}</span>`:esc(b)}</td><td>${esc(w)}</td><td>${esc(t)}</td><td>${esc(p)}</td></tr>`).join('');
+document.getElementById('rl').innerHTML=R.map(([p,where,what])=>`<li><span class="muted">${esc(p)}</span><b>${esc(where)}</b><span>${esc(what)}</span></li>`).join('');
+show(4);
+}
+</script>
+</body>
+</html>

@@ -5,6 +5,8 @@ A request goes in, a chain of agents turns it into a tested change, a human appr
 I am building it alone and in public, one layer at a time. Coding agents now write a growing share of the code. The goal is to learn to own everything around it: the spec, the sandbox, the evaluation, the infrastructure, security and operations.
 
 > **Status:** Phase 0 of 4 (local harness) is in progress. Nothing is live yet.
+>
+> **One-page overview:** [samyknefati.github.io/software-factory](https://samyknefati.github.io/software-factory/)
 
 ## Target architecture
 
