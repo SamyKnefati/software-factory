@@ -1,0 +1,24 @@
+[project]
+name = "factory"
+version = "0.1.0"
+description = "Mini software factory: a ticket goes in, a chain of agents ships the feature"
+readme = "README.md"
+authors = [
+    { name = "SamyKnefati", email = "57911289+SamyKnefati@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.166.0",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.7,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
